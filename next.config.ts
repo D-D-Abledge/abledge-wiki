@@ -6,6 +6,27 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  async headers(){
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            // Block all framing: "frame-ancestors 'none';"
+            // Allow only your own origin: "frame-ancestors 'self';"
+            // Allow specific sites: "frame-ancestors 'self' https://example.com;"
+            value: "frame-ancestors 'self';",
+          },
+          {
+            key: 'X-Frame-Options',
+            // Use DENY to block all iframes, or SAMEORIGIN to allow same-origin iframes
+            value: 'SAMEORIGIN',
+          },
+        ],
+      },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
