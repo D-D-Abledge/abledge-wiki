@@ -48,7 +48,7 @@ function buildWikiIndex(): Map<string, WikiTarget> {
       : withoutExt === 'index'
         ? ''
         : withoutExt;
-    const href = `/docs/${urlPath}`.replace(/\/+$/, '') || '/docs';
+    const href = `/${urlPath}`.replace(/\/+$/, '') || '/';
 
     const titleMatch = raw.match(/^---\s*[\s\S]*?title:\s*["']?([^"'\r\n]+)["']?[\s\S]*?---/);
     if (titleMatch?.[1]) {
