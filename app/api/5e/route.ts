@@ -32,11 +32,15 @@ export async function GET(req: NextRequest) {
         case "V": school = "Evocation"; break;
         case "E": school = "Enchantment"; break;
         case "N": school = "Necromancy"; break;
+        case "C": school = "Conjuration"; break;
         default: school = match.school; break;
     }
+    let level = "";
+    if(match.level > 0) level = "Level " + match.level;
+    else level = "Cantrip";
     return NextResponse.json({
       name: match.name,
-      type: `Level ${match.level} ${school}`,
+      type: `${level} ${school}`,
       entries: (match.entries ?? []).filter((e: unknown) => typeof e === 'string'),
     });
   }

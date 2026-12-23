@@ -28,7 +28,8 @@ export async function GET(req: NextRequest) {
   let excerpt = body;
   if (heading) {
     const escaped = heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const match = body.match(new RegExp(`^#{2,3}\\s+${escaped}\\s*$([\\s\\S]*?)(?=^#{1,3}\\s|$)`, 'm'));
+    excerpt = extractSection(body, escaped);
+    const match = excerpt.match(new RegExp(`^#{2,3}\\s+${escaped}\\s*$([\\s\\S]*?)(?=^#{1,3}\\s|$)`, 'm'));
     if (match?.[1]) {
       excerpt = match[1].trim();
     }
@@ -44,4 +45,46 @@ export async function GET(req: NextRequest) {
     .slice(0, 320);
 
   return NextResponse.json({ excerpt: clean || 'No preview available.' });
+}
+function stripMarkdown(text: string): string {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/__(.*?)__/g, '$1')
+    .replace(/\*(.*?)\*/g, '$1')
+    .replace(/_(.*?)_/g, '$1')
+    .replace(/`(.*?)`/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // links [text](url) -> text
+    .trim();
+}
+
+function extractSection(body: string, heading?: string | null): string {
+  if (!heading) return body;
+
+  const target = stripMarkdown(heading).toLowerCase();
+  const lines = body.split(/\r?\n/);
+
+  let startIndex = -1;
+
+  for (let i = 0; i < lines.length; i++) {
+    const match = lines[i].match(/^[ \t]*#{1,6}[ \t]+(.+)$/);
+    if (match && stripMarkdown(match[1]).toLowerCase() === target) {
+      startIndex = i + 1; // start right AFTER the heading line
+      break;
+    }
+  }
+
+  // Fallback to full body if the heading wasn't found (e.g. frontmatter-only page title)
+  if (startIndex === -1) return body;
+
+  const sectionLines: string[] = [];
+  for (let i = startIndex; i < lines.length; i++) {
+    const line = lines[i];
+    // Stop at the next heading or horizontal rule divider
+    if (/^[ \t]*#{1,6}[ \t]+/.test(line) || /^[ \t]*---+[ \t]*$/.test(line)) {
+      break;
+    }
+    sectionLines.push(line);
+  }
+
+  return sectionLines.join('\n').trim() + "..." || body;
 }

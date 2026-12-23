@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Root, Text } from 'mdast';
-import { visit } from 'unist-util-visit';
+import { visitParents } from 'unist-util-visit-parents';
+import { Parent } from 'mdast';
 
 type WikiTarget = {
   title: string;
@@ -41,7 +42,7 @@ function buildWikiIndex(): Map<string, WikiTarget> {
   const files = walkMdxFiles(DOCS_DIR);
 
   for (const { filePath, relPath } of files) {
-    const raw = fs.readFileSync(filePath, 'utf8');
+    const raw = fs.readFileSync(filePath, "utf-8");
     const withoutExt = relPath.replace(/\.(mdx|md)$/, '').replace(/\\/g, '/');
     const urlPath = withoutExt.endsWith('/index')
       ? withoutExt.slice(0, -'/index'.length)
@@ -50,12 +51,32 @@ function buildWikiIndex(): Map<string, WikiTarget> {
         : withoutExt;
     const href = `/${urlPath}`.replace(/\/+$/, '') || '/';
 
+    const shouldScanH1s = /^autolinkHeadings:\s*true\s*$/m.test(raw);
+    if (shouldScanH1s) {
+      for (const match of raw.matchAll(/^[ \t]*#[ \t]+([^\r\n]+)$/gm)) {
+        if (match[1]) {
+          let key = match[1].replace(/\*\*(.*?)\*\*/g, '$1') // bold **text**
+            .replace(/__(.*?)__/g, '$1')     // bold __text__
+            .replace(/\*(.*?)\*/g, '$1')     // italic *text*
+            .replace(/_(.*?)_/g, '$1')       // italic _text_
+            .replace(/`(.*?)`/g, '$1')       // inline code `text`
+            .trim();
+          map.set(key.toLowerCase(), { title: key, href: href + "#" + key.toLowerCase().replaceAll(" ", "-"), slug: withoutExt, heading: key});
+        }
+      }
+    }
+
     const titleMatch = raw.match(/^---\s*[\s\S]*?title:\s*["']?([^"'\r\n]+)["']?[\s\S]*?---/);
     if (titleMatch?.[1]) {
       const title = titleMatch[1].trim();
-      const key = title.toLowerCase();
+      let key = title.replace(/\*\*(.*?)\*\*/g, '$1') // bold **text**
+        .replace(/__(.*?)__/g, '$1')     // bold __text__
+        .replace(/\*(.*?)\*/g, '$1')     // italic *text*
+        .replace(/_(.*?)_/g, '$1')       // italic _text_
+        .replace(/`(.*?)`/g, '$1')       // inline code `text`
+        .toLowerCase();
       if (key.length >= 3 && !map.has(key)) {
-        map.set(key, { title, href, slug: withoutExt });
+        map.set(key, { title, href, slug: withoutExt, heading: key });
       }
     }
   }
@@ -79,6 +100,7 @@ export function remarkWikiAutolink() {
     if (!pattern) return;
 
     const skipParents = new Set([
+      'heading',
       'link',
       'linkReference',
       'heading',
@@ -88,8 +110,13 @@ export function remarkWikiAutolink() {
       'mdxJsxFlowElement',
     ]);
 
-    visit(tree, 'text', (node: Text, index, parent) => {
-      if (!parent || index === undefined || skipParents.has(parent.type)) return;
+    visitParents(tree, 'text', (node: Text, ancestors:Parent[]) => {
+      const parent = ancestors[ancestors.length - 1] as Parent & { children?: Node[] };
+      const index = parent?.children?.indexOf(node);
+      if (!parent?.children || index === undefined || index < 0) return;
+
+      if (ancestors.some((ancestor) => skipParents.has(ancestor.type))) 
+        return;
 
       const value = node.value;
       if (!pattern.test(value)) return;

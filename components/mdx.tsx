@@ -9,8 +9,8 @@ export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
     Infobox,
-    EntityHover,
     WikiHover,
+    EntityHover,
     img: (props) => <ImageZoom {...(props as any)} />,
     ...components,
   } satisfies MDXComponents;

@@ -1,5 +1,5 @@
-import { visit } from 'unist-util-visit';
-import type { Root, Text } from 'mdast';
+import { visitParents } from 'unist-util-visit-parents';
+import type { Parent, Root, Text } from 'mdast';
 import itemsData from '../5e/items.json';
 import itemsBaseData from '../5e/items-base.json';
 import spellsXphb from '../5e/spells-xphb.json';
@@ -53,20 +53,24 @@ export function remark5eAutolink() {
     return () => {};
   }
 
+  const skipParents = [
+    'heading',
+    'code',
+    'inlineCode',
+    'heading',
+    'link',
+    'mdxJsxTextElement',
+    'mdxJsxFlowElement',
+  ];
   return (tree: Root) => {
 
-    visit(tree, 'text', (node: Text, index, parent) => {
-      if (!parent || index === undefined) return;
+    visitParents(tree, 'text', (node: Text, ancestors: Parent[]) => {
+      const parent = ancestors[ancestors.length - 1] as Parent & { children?: Node[] };
+      const index = parent?.children?.indexOf(node);
+      if (!parent?.children || index === undefined || index < 0) return;
 
-      const skipParents = [
-        'code',
-        'inlineCode',
-        'heading',
-        'link',
-        'mdxJsxTextElement',
-        'mdxJsxFlowElement',
-      ];
-      if (skipParents.includes(parent.type)) return;
+      if (ancestors.some((ancestor) => skipParents.includes(ancestor.type))) 
+        return;
 
       const matches = Array.from(node.value.matchAll(pattern));
       if (matches.length === 0) return;
