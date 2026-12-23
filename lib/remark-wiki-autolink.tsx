@@ -53,7 +53,7 @@ function buildWikiIndex(): Map<string, WikiTarget> {
 
     const shouldScanH1s = /^autolinkHeadings:\s*true\s*$/m.test(raw);
     if (shouldScanH1s) {
-      for (const match of raw.matchAll(/^[ \t]*#[ \t]+([^\r\n]+)$/gm)) {
+      for (const match of raw.matchAll(/^[ \t]*(#|##)[ \t]+([^\r\n]+)$/gm)) {
         if (match[1]) {
           let key = match[1].replace(/\*\*(.*?)\*\*/g, '$1') // bold **text**
             .replace(/__(.*?)__/g, '$1')     // bold __text__
