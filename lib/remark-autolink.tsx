@@ -177,6 +177,43 @@ function get5eEntries():AutolinkEntry[]
         'spell'
     );
 
+    let categories:Map<string, AutolinkEntry> = new Map<string, AutolinkEntry>();
+    categories.set("AT", {
+        kind: "5e",
+        term: "Artisan's Tools",
+        name: "Artisan's Tools",
+        category: "Group",
+        type: "GROUP"
+    });
+    categories.set("GS", {
+        kind: "5e",
+        term: "Gaming Set",
+        name: "Gaming Set",
+        category: "Group",
+        type: "GROUP"
+    })
+    categories.set("INS", {
+        kind: "5e",
+        term: "Musical Instrument",
+        name: "Musical Instrument",
+        category: "Group",
+        type: "GROUP"
+    });
+    categories.set("SCF", {
+        kind: "5e",
+        term: "Spellcasting Focus",
+        name: "Spellcasting Focus",
+        category: "Group",
+        type: "GROUP"
+    });
+    categories.set("HS", {
+        kind: "5e",
+        term: "Holy Symbol",
+        name: "Holy Symbol",
+        category: "Group",
+        type: "GROUP"
+    });
+    
     let outgoing:AutolinkEntry[] = [];
     for(const [key, value] of entityMap.entries())
     {
@@ -185,8 +222,10 @@ function get5eEntries():AutolinkEntry[]
             term: value.name,
             name: key,
             category: value.source + " | " + value.type,
+            type: value.type
         })
     }
+    outgoing.push(...categories.values())
     return outgoing;
 }
 function registerEntities(entityMap:Map<string, EntityInfo>, entries: any[], type: 'item' | 'spell') {
@@ -277,6 +316,7 @@ export type AutolinkEntry =
       kind: '5e';
       term: string;
       name: string;
+      type:string;
       category?: string;
       href?: string;
     };
