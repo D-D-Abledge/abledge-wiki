@@ -42,7 +42,7 @@ export async function GET(req: NextRequest) {
     .replace(/[#*_`>]/g, '')
     .replace(/\n{2,}/g, '\n')
     .trim()
-    .slice(0, 320);
+    .slice(0, 320) + "...";
 
   return NextResponse.json({ excerpt: clean || 'No preview available.' });
 }
@@ -86,5 +86,5 @@ function extractSection(body: string, heading?: string | null): string {
     sectionLines.push(line);
   }
 
-  return sectionLines.join('\n').trim() + "..." || body;
+  return sectionLines.join('\n').trim() || body;
 }

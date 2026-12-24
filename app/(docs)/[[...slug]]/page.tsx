@@ -13,7 +13,7 @@ export default async function Page(props: PageProps<'/[[...slug]]'>) {
   const MDX = page.data.body;
 
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full}>
+    <DocsPage toc={page.data.toc} full={page.data.full} footer={{enabled: false}}>
       <DocsTitle className="text-3xl md:text-5xl tracking-tight">{page.data.title}</DocsTitle>
       <DocsDescription className="text-sm">{page.data.description}</DocsDescription>
       <DocsBody>
