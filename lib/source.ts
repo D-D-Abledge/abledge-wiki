@@ -4,6 +4,11 @@ import { docsRoute } from './shared';
 
 export const docs = defineDocs({
   dir: 'content/docs',
+  docs:{
+    postprocess:{
+      includeProcessedMarkdown: true
+    }
+  }
 });
 
 export const source = loader({
