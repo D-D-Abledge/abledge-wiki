@@ -1,6 +1,5 @@
 import type { NextConfig } from "next";
 import { createMDX } from 'fumadocs-mdx/next';
-import { remark5eAutolink } from './lib/remark-5e-autolink';
 
 const nextConfig: NextConfig = {
   /* config options here */
