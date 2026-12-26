@@ -10,19 +10,12 @@ export default async function Page(props: PageProps<'/[[...slug]]'>) {
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
-  const MDX = page.data.body;
+  const { body: MDX, toc } = await page.data.load();
 
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full} footer={{enabled: false}}>
-      <DocsTitle className="text-3xl md:text-5xl tracking-tight">{page.data.title}</DocsTitle>
-      <DocsDescription className="text-sm">{page.data.description}</DocsDescription>
+    <DocsPage toc={toc} full={page.data.full} footer={{ enabled: false }}>
       <DocsBody>
-        <MDX
-          components={getMDXComponents({
-            // this allows you to link to other pages with relative file paths
-            a: createRelativeLink(source, page),
-          })}
-        />
+        <MDX />
       </DocsBody>
     </DocsPage>
   );
