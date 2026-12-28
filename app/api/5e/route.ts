@@ -9,6 +9,14 @@ import spellsFrhof from '@/5e/spells-frhof.json';
 const spells = [...spellsXphb.spell, ...spellsAu.spell, ...spellsEfa.spell, ...spellsFrhof.spell]
 const items = [...itemsData.item, ...itemsData.itemGroup, ...itemsBaseData.baseitem];
 
+type SpellDuration = {
+  type: string;
+  concentration?: boolean;
+  duration?: {
+    type: string;
+    amount?: number;
+  };
+};
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const type = searchParams.get('type') ?? 'item';
@@ -38,10 +46,40 @@ export async function GET(req: NextRequest) {
     let level = "";
     if(match.level > 0) level = "Level " + match.level;
     else level = "Cantrip";
+
+    let entries = [];
+
+    let components = [];
+    if(match.components.v) components.push("V");
+    if(match.components.s) components.push("S");
+    if(match.components.m)
+    {
+      if(typeof match.components.m === 'string')
+        components.push("M (" + match.components.m + ")");
+      else
+        components.push("M (" + match.components.m.text + ")");
+    }
+
+    let duration = "";
+    let d:SpellDuration = match.duration[0] as SpellDuration || undefined;
+    if(d.type == "timed")
+    {
+      if(d.concentration)
+        duration = "Concentration, up to ";
+      if(d && d.duration)
+        duration += d.duration.amount + " " + d.duration.type;
+    }
+
+    entries.push("Casting Time: " + match.time[0].number + " " + match.time[0].unit);
+    entries.push("Range: " + (match.range.distance ? (match.range.distance.amount || ""): "") + " " + (match.range.distance ? match.range.distance.type: ""));
+    entries.push("Components: " + components.join(", "));
+    entries.push("Duration: " + duration);
+    entries.push("---");
+    entries.push(...(match.entries ?? []).filter((e: unknown) => typeof e === 'string'));
     return NextResponse.json({
       name: match.name,
       type: `${level} ${school}`,
-      entries: (match.entries ?? []).filter((e: unknown) => typeof e === 'string'),
+      entries: entries,
     });
   }
   else if (type == 'item')
