@@ -70,6 +70,10 @@ export async function GET(req: NextRequest) {
       if(d && d.duration)
         duration += d.duration.amount + " " + d.duration.type;
     }
+    else
+    {
+      duration = d.type;
+    }
 
     entries.push("Casting Time: " + match.time[0].number + " " + match.time[0].unit);
     entries.push("Range: " + (match.range.distance ? (match.range.distance.amount || ""): "") + " " + (match.range.distance ? match.range.distance.type: ""));
