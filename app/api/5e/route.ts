@@ -109,7 +109,7 @@ export async function GET(req: NextRequest) {
       type: itemType,
       weight: match.weight,
       price: match.value,
-      entries: (match.entries ?? (match.items ? ["Following items belong in this group:" , ...match.items.map(x => "- " + x.split("|")[0])] :[])).filter((e: unknown) => typeof e === 'string'),
+      entries: (match.entries ?? (match.items ? ["Following items belong in this group:" , ...match.items.map((x:any) => "- " + x.split("|")[0])] :[])).filter((e: unknown) => typeof e === 'string'),
     });
   }
 }
