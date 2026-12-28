@@ -164,7 +164,7 @@ function get5eEntries():AutolinkEntry[]
     const entityMap = new Map<string, EntityInfo>();
     // Register items and spells
     registerEntities(entityMap, 
-    [...(itemsData.item ?? []), ...(itemsBaseData.baseitem ?? [])],
+    [...(itemsData.item ?? []), ...(itemsData.itemGroup ?? []), ...(itemsBaseData.baseitem ?? [])],
         'item'
     );
     registerEntities(entityMap, 
@@ -177,43 +177,6 @@ function get5eEntries():AutolinkEntry[]
         'spell'
     );
 
-    let categories:Map<string, AutolinkEntry> = new Map<string, AutolinkEntry>();
-    categories.set("AT", {
-        kind: "5e",
-        term: "Artisan's Tools",
-        name: "Artisan's Tools",
-        category: "Group",
-        type: "item"
-    });
-    categories.set("GS", {
-        kind: "5e",
-        term: "Gaming Set",
-        name: "Gaming Set",
-        category: "Group",
-        type: "item"
-    })
-    categories.set("INS", {
-        kind: "5e",
-        term: "Musical Instrument",
-        name: "Musical Instrument",
-        category: "Group",
-        type: "item"
-    });
-    categories.set("SCF", {
-        kind: "5e",
-        term: "Spellcasting Focus",
-        name: "Spellcasting Focus",
-        category: "Group",
-        type: "item"
-    });
-    categories.set("HS", {
-        kind: "5e",
-        term: "Holy Symbol",
-        name: "Holy Symbol",
-        category: "Group",
-        type: "item"
-    });
-    
     let outgoing:AutolinkEntry[] = [];
     for(const [key, value] of entityMap.entries())
     {
@@ -225,7 +188,6 @@ function get5eEntries():AutolinkEntry[]
             type: value.type
         })
     }
-    outgoing.push(...categories.values())
     return outgoing;
 }
 function registerEntities(entityMap:Map<string, EntityInfo>, entries: any[], type: 'item' | 'spell') {
@@ -233,7 +195,8 @@ function registerEntities(entityMap:Map<string, EntityInfo>, entries: any[], typ
     if (!entry?.name || !entry?.source) continue;
     const key = entry.name.toLowerCase();
     // Prefer 2024 core sources (XPHB / XDMG) if a duplicate name exists
-    if (!entityMap.has(key) || entry.source.startsWith('X')) {
+    if (entry.source.startsWith('X')) {
+      
       entityMap.set(key, { name: entry.name, source: entry.source, type });
     }
   }

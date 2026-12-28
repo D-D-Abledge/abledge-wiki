@@ -7,7 +7,7 @@ import spellsEfa from '@/5e/spells-efa.json';
 import spellsFrhof from '@/5e/spells-frhof.json';
 
 const spells = [...spellsXphb.spell, ...spellsAu.spell, ...spellsEfa.spell, ...spellsFrhof.spell]
-const items = [...itemsData.item, ...itemsBaseData.baseitem];
+const items = [...itemsData.item, ...itemsData.itemGroup, ...itemsBaseData.baseitem];
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -53,7 +53,7 @@ export async function GET(req: NextRequest) {
     );
     if (!match) 
     {
-      let itemGroup = items.filter(x => x.group.includes(name));
+      let itemGroup = items.filter(x => x.group && x.group.includes(name));
       if(itemGroup.length == 0) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
       return NextResponse.json({
@@ -62,10 +62,9 @@ export async function GET(req: NextRequest) {
         type: "Item Group",
         weight: "-",
         price: "-",
-        entries: "Following items belong in this group: \n" + itemGroup.map(x => "- " + x.name + "\n").join("\n")
-      })
+        entries: ["Following items belong in this group: \n" + itemGroup.map(x => "- " + x.name + "\n").join("\n")]
+      });
     }
-
     let [itemType] = match.type.split("|");
     switch(match.type)
     {
@@ -110,7 +109,7 @@ export async function GET(req: NextRequest) {
       type: itemType,
       weight: match.weight,
       price: match.value,
-      entries: (match.entries ?? []).filter((e: unknown) => typeof e === 'string'),
+      entries: (match.entries ?? (match.items ? ["Following items belong in this group:" , ...match.items.map(x => "- " + x.split("|")[0])] :[])).filter((e: unknown) => typeof e === 'string'),
     });
   }
 }
