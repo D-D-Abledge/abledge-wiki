@@ -70,6 +70,10 @@ export async function GET(req: NextRequest) {
       if(d && d.duration)
         duration += d.duration.amount + " " + d.duration.type;
     }
+    else if (d.type == "instant")
+    {
+      duration = "Instantaneous";
+    }
     else
     {
       duration = d.type;
