@@ -29,7 +29,7 @@ export function EntityHover({
 }: EntityHoverProps) {
   const [data, setData] = useState<EntityData | null>(null);
   const [loading, setLoading] = useState(false);
-
+  
   async function handleOpenChange(open: boolean) {
     if (!open || data || loading) return;
 
@@ -37,7 +37,7 @@ export function EntityHover({
     try {
       const params = new URLSearchParams({ type, name });
       if (source) params.set('source', source);
-
+      
       const res = await fetch(`/api/5e?${params.toString()}`);
       if (!res.ok) {
         setData({ name, error: 'Entry not found.' });

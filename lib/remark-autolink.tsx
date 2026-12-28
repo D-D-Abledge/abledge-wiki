@@ -62,7 +62,15 @@ function toJsxNode(entry: AutolinkEntry, matchedText: string): MdxJsxTextElement
       value: entry.href,
     });
   }
-
+  if(entry.type)
+  {
+    attributes.push({
+      type: 'mdxJsxAttribute',
+      name: 'type',
+      value: entry.type
+    })
+  }
+  
   return {
     type: 'mdxJsxTextElement',
     name: 'EntityHover',
@@ -196,7 +204,6 @@ function registerEntities(entityMap:Map<string, EntityInfo>, entries: any[], typ
     const key = entry.name.toLowerCase();
     // Prefer 2024 core sources (XPHB / XDMG) if a duplicate name exists
     if (entry.source.startsWith('X')) {
-      
       entityMap.set(key, { name: entry.name, source: entry.source, type });
     }
   }
@@ -261,7 +268,6 @@ export function remarkAutolink() {
           value: value.slice(lastIndex),
         });
       }
-
       parent.children.splice(index, 1, ...replacementNodes);
     });
   };
