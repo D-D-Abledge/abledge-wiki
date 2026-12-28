@@ -82,6 +82,7 @@ export async function GET(req: NextRequest) {
       case "HA": itemType = "Heavy Armor"; break;
       case "AF": itemType = "Futuristic Ammunition"; break;
       case "LA": itemType = "Light Armor"; break;
+      case "GS": itemType = "Gaming Set"; break;
       case "SCF": itemType = "Spellcasting Focus"; 
         switch (match.scfType)
         {
