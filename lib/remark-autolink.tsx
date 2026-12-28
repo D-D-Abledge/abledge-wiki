@@ -183,35 +183,35 @@ function get5eEntries():AutolinkEntry[]
         term: "Artisan's Tools",
         name: "Artisan's Tools",
         category: "Group",
-        type: "GROUP"
+        type: "item"
     });
     categories.set("GS", {
         kind: "5e",
         term: "Gaming Set",
         name: "Gaming Set",
         category: "Group",
-        type: "GROUP"
+        type: "item"
     })
     categories.set("INS", {
         kind: "5e",
         term: "Musical Instrument",
         name: "Musical Instrument",
         category: "Group",
-        type: "GROUP"
+        type: "item"
     });
     categories.set("SCF", {
         kind: "5e",
         term: "Spellcasting Focus",
         name: "Spellcasting Focus",
         category: "Group",
-        type: "GROUP"
+        type: "item"
     });
     categories.set("HS", {
         kind: "5e",
         term: "Holy Symbol",
         name: "Holy Symbol",
         category: "Group",
-        type: "GROUP"
+        type: "item"
     });
     
     let outgoing:AutolinkEntry[] = [];
