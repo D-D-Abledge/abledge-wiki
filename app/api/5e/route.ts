@@ -37,6 +37,7 @@ export async function GET(req: NextRequest) {
         case "A": school = "Abjuration"; break;
         case "D": school = "Divination"; break;
         case "T": school = "Transmutation"; break;
+        case "I": school = "Illusion"; break;
         case "V": school = "Evocation"; break;
         case "E": school = "Enchantment"; break;
         case "N": school = "Necromancy"; break;
