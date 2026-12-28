@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   const source = searchParams.get('source')?.toLowerCase();
 
   if (type === 'spell') {
-    const match = spells.find(
+    let match = spells.find(
       (s: any) =>
         s.name.toLowerCase() === name &&
         (!source || s.source.toLowerCase() === source)
@@ -49,7 +49,8 @@ export async function GET(req: NextRequest) {
     const match = items.find(
       (item: any) =>
         item.name.toLowerCase() === name &&
-        (!source || item.source.toLowerCase() === source)
+        (!source || item.source.toLowerCase() === source) &&
+        item.source.startsWith("X")
     );
     if (!match) 
     {
@@ -65,10 +66,12 @@ export async function GET(req: NextRequest) {
         entries: ["Following items belong in this group: \n" + itemGroup.map(x => "- " + x.name + "\n").join("\n")]
       });
     }
-    let [itemType] = match.type.split("|");
-    switch(match.type)
+    let [matchedItemType] = match.type.split("|");
+    let itemType = "";
+    switch(matchedItemType)
     {
       case "AT": itemType = "Artisan's Tool"; break;
+      case "T": itemType = "Tool"; break;
       case "P": itemType = "Potion"; break;
       case "G": itemType = "Adventuring Gear"; break;
       case "TG": itemType = "Trading Goods"; break;
@@ -103,13 +106,70 @@ export async function GET(req: NextRequest) {
         break;
       default: itemType = "Other"; break;
     }
+    let entries = null;
+    if(match.entries)
+      entries = match.entries.flatMap((e:any) =>{
+        if(typeof e === 'string')
+          return [e];
+        else if(e.type == 'list')
+          return e.items.flatMap((x:any) => x.name + " " + x.entries.join(""));
+        else
+          return [];
+      });//.filter((e: unknown) => typeof e === 'string')
+    else if(matchedItemType == "R" || matchedItemType == "M")
+    {
+      let damageType = "";
+      switch(match.dmgType)
+      {
+        case "P": damageType = "Piercing"; break;
+        case "B": damageType = "Bludgeoning"; break;
+        case "S": damageType = "Slashing"; break;
+      }
+      entries = [
+        match.dmg1 + " " + damageType,
+        match.property.map((prop:string) => lookupPropertyName(prop.split("|")[0])).join(", ") + (match.range ? " (" + match.range + " ft.)": ""),
+        "Mastery: " + match.mastery.map((mastery:string) => lookupMasteryName(mastery.split("|")[0])).join(", "),
+        "---",
+        ...match.property.map((prop:string) => lookupProperty(prop.split("|")[0])),
+        ...match.mastery.map((mastery:string) => lookupMastery(mastery.split("|")[0]))
+      ]
+    }
+    else if(match.items)
+      entries = ["Following items belong in this group:" , ...match.items.map((x:any) => "- " + x.split("|")[0])];
+    else
+      entries = [];
+
     return NextResponse.json({
       name: match.name,
       rarity: match.rarity,
       type: itemType,
       weight: match.weight,
       price: match.value,
-      entries: (match.entries ?? (match.items ? ["Following items belong in this group:" , ...match.items.map((x:any) => "- " + x.split("|")[0])] :[])).filter((e: unknown) => typeof e === 'string'),
+      entries: entries,
     });
   }
+}
+function lookupPropertyName(abbreviation:String)
+{
+  let property = itemsBaseData.itemProperty.find(x => x.abbreviation == abbreviation);
+  if(!property || !property.entries || property.entries.length == 0) return abbreviation;
+  return property.entries[0].name;
+}
+function lookupProperty(abbreviation:String)
+{
+  let property = itemsBaseData.itemProperty.find(x => x.abbreviation == abbreviation);
+  if(!property || !property.entries || property.entries.length == 0) return abbreviation;
+  return property.entries[0].name + " - " + property.entries[0].entries[0];
+}
+function lookupMasteryName(abbreviation:String)
+{
+  let mastery = itemsBaseData.itemMastery.find(x => x.name == abbreviation);
+  if(!mastery || mastery.entries.length == 0) return abbreviation;
+  return mastery.name;
+}
+function lookupMastery(abbreviation:String)
+{
+  let mastery = itemsBaseData.itemMastery.find(x => x.name == abbreviation);
+  if(!mastery || mastery.entries.length == 0) return abbreviation;
+  return mastery.name + " - " + mastery.entries[0];
 }
